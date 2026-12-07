@@ -24,7 +24,7 @@ uses System.Generics.Collections, System.SyncObjs, System.SysUtils,
 type
   TTwinkleSession = class
   private
-    FLock: TCriticalSection;
+    FLock: TCriticalSection; // 同じエフェクトの設定キャッシュと画素バッファを保護する。
     FRenderer: TTwinkleRenderer;
     FPreview, FSample: TSyncBackgroundCapture;
     FFramebuffer: TTwinkleFramebuffer;
@@ -34,17 +34,23 @@ type
   public
     constructor Create;
     destructor Destroy; override;
+    // コールバック中だけ Video を借用し、対象の入力解像度で画像を更新する。
     procedure Render(Video: PFILTER_PROC_VIDEO);
+    // プレビューを呼出側所有の画素配列へ複製する。セッション破棄を防いだ状態で呼び出す。
     procedure CopyPreview(out Frame: TSyncBackgroundFrame);
   end;
 
 const
   EffectName = '輝き演出';
+  EffectVersion = 'v1.0.0';
+  EffectInformation = '輝き演出 / SYNC_Twinkle ' + EffectVersion + #13#10 +
+    'Copyright (c) 2026 VRAMの魔術師 / GPL-3.0-only';
 
 var
   TableInitialized: Boolean;
+  // セッションは func_create から func_destroy まで辞書が所有する。
   Sessions: TObjectDictionary<Int64,TTwinkleSession>;
-  SessionsLock, TextureLock: TCriticalSection;
+  SessionsLock, TextureLock: TCriticalSection; // D3D11 描画とプレビュー読み戻しを直列化する。
 
 constructor TTwinkleSession.Create;
 begin
@@ -180,6 +186,7 @@ begin
   end;
 end;
 
+// ホストが渡したエフェクトだけを編集し、画面を閉じてから自由線を保存する。
 procedure OpenEditor(Edit: PEDIT_SECTION; Obj: OBJECT_HANDLE; Effect, Item: LPCWSTR); cdecl;
 var
   Owner: HWND;
@@ -225,6 +232,7 @@ begin
     if Updated = Previous then Exit;
     if not Edit^.SetObjectItemValue(Obj,Effect,StrokeItemName,PAnsiChar(Updated)) then
       raise EInvalidOp.Create('自由線を AviUtl2 に保存できませんでした。');
+    // 書き込みが途中で切れた場合に、同じエフェクトの元データを復元する。
     Current := Edit^.GetObjectItemValue(Obj,Effect,StrokeItemName);
     if (Current <> nil) and (UTF8String(Current) <> Updated) then
     begin
@@ -293,7 +301,7 @@ begin
   if not TableInitialized then
   begin
     SetupPluginTable(FILTER_FLAG_VIDEO or FILTER_FLAG_FILTER or FILTER_FLAG_USERDATA,
-      EffectName, 'SYNC', '輝き演出 / SYNC_Twinkle v0.1.0', ProcessVideo, nil);
+      EffectName, 'SYNC', EffectInformation, ProcessVideo, nil);
     RegisterTwinkleParameters(OpenEditor);
     GetPluginTable^.Func_Create := CreateEffect;
     GetPluginTable^.Func_Destroy := DestroyEffect;

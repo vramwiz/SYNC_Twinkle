@@ -13,7 +13,9 @@ const
 
 // ホストは登録項目への参照を持ち、コールバックの前に現在値を反映する。
 procedure RegisterTwinkleParameters(EditStrokes: TFilterItemButtonCallback2);
+// 描画時にホストの現在値を読み、範囲と単位を揃えた値を返す。
 function ReadTwinkleSettings: TTwinkleSettings;
+// 現在のエフェクトの非表示項目を、描画側が保持できる文字列へ複製する。
 function ReadStrokeData: string;
 
 implementation

@@ -1,7 +1,7 @@
 ﻿# SYNC_Twinkle 作業ノート
 
 - 表示名は「輝き演出」、グループは「SYNC」。本番は SYNC_Twinkle.dproj / SYNC_Twinkle.auf2 の1つ。
-- SYNC_WeatherFX のプロジェクト構成と共通規則を継承。Setup は SYNC_WeatherFX の配布用フォルダーを全5ファイル含めてコピーした。
+- SYNC_WeatherFX のプロジェクト構成と共通規則を継承。配布手順とカタログは `Setup` を参照する。
 - 入力プレビューと自由線保存は SYNC_Illumination / SYNC_Base の構成を使用する。
 
 ## ビルド
@@ -72,3 +72,14 @@ cmd /c 'call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && 
 - ウィンドウを閉じたときに自由線を保存する。描画の途中で閉じた場合は入力済みの点も採用する。画面の操作ボタンを外し、右クリックメニューに各コマンドをまとめた。単独キーは F（描画）、S（選択）、Delete（選択を削除）、Z（元に戻す）、Y（やり直す）、0（全体表示）、Esc（閉じる）。全削除は Shift+Delete。
 - Win64 Debug・Release を再ビルドし、両構成とも警告0・エラー0。検査用ホストで右クリックメニューのコマンド、ショートカット、ウィンドウを閉じたときの保存を確認した。20種類の描画見本は変更前・Debug・Release で同じ SHA-256 だった。
 - 検査済み Release AUF2 を通常の出力先に配置した。4,128,768バイト、SHA-256 は `F0EDF95AEA8461D658607E733518B86F695740CD8687BFD1615F9E7439D83155`。AviUtl2 本体上での画面操作は未検証。
+
+## 2026-12-07 自由線の全選択
+
+- 右クリックメニューの「全選択」と Ctrl+A を追加した。選択モードに切り替えて、現在の自由線をすべて選択する。
+- Win64 Debug・Release とも警告0・エラー0。検査用ホストで各操作からの全選択、Delete での一括削除、ウィンドウを閉じた後の自動設定への復帰を確認した。20種類の描画見本は変更前と一致した。
+- 通常の出力先へ検査済み Release AUF2 を配置した。SHA-256 は D1803E2F34CA79B5DA5F65EF27587398B29F58AAFB57EEFE0D8C9C0B98D4168D。
+
+## 2026-12-07 v1.0.0
+
+- 初回公開。素材見本を含む使い方、導入手順、ライセンスと共通基盤を README と同梱文書に記載した。
+- `Setup\make_release_zip.bat` で `SYNC_Twinkle.zip` とカタログを作成する。配布版のソースは GitHub の v1.0.0 タグを参照する。

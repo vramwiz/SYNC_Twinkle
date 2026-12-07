@@ -36,6 +36,7 @@ const
     '水滴', '氷', '雪', '目', '髪', '爪', '文字');
   TimingNames: array[TTwinkleTiming] of PWideChar = ('常時', '周期', 'ランダム');
 
+  // Threshold は自動検出の明るさ基準。Aspect は光の縦横比、Rate は時間変化の倍率。
   // Rays は閃光の比率、Travel は反射の移動量、Spectrum は分光の比率。
   Profiles: array[TTwinkleMaterial] of TTwinkleProfile = (
     (Shape:tsFlash; Tint:$F6FAFF; Radius:9;   Spacing:108; Threshold:0.62; Aspect:1.1; Rays:0.95; Travel:0.08; Rate:0.85; Strength:1.00; Spectrum:0.48),

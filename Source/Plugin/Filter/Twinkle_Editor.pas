@@ -22,14 +22,14 @@ type
   TStrokeEditor = class(TSyncBackgroundForm)
   private
     FStrokes: TTwinkleStrokes;
-    FUndo, FRedo: TList<TTwinkleStrokes>;
+    FUndo, FRedo: TList<TTwinkleStrokes>; // 履歴が共有する点列は、登録後に書き換えない。
     FPending: TList<TPointF>;
     FSelected: TArray<Boolean>;
     FMode: TStrokeMode;
     FDragging, FAdding: Boolean;
     FStart, FEnd, FLast: TPoint;
     FUndoItem, FRedoItem, FDeleteItem, FClearItem: TMenuItem;
-    FDrawItem, FSelectItem: TMenuItem;
+    FDrawItem, FSelectItem, FSelectAllItem: TMenuItem;
     procedure BuildMenu;
     procedure DrawOverlay(Sender: TObject; Target: TCanvas; const ImageBounds: TRectF);
     procedure StartDrag(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -38,6 +38,7 @@ type
     procedure KeyPressed(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure DrawMode(Sender: TObject);
     procedure SelectMode(Sender: TObject);
+    procedure SelectAll(Sender: TObject);
     procedure CloseEditor(Sender: TObject);
     procedure DeleteSelected(Sender: TObject);
     procedure ClearAll(Sender: TObject);
@@ -53,6 +54,7 @@ type
   protected
     function IsShortCut(var Message: TWMKey): Boolean; override;
   public
+    // 参照背景を表示に取り込み、保存済みの自由線から編集を始める。
     constructor CreateEditor(OwnerWindow: HWND; const Frame: TSyncBackgroundFrame;
       const Strokes: TTwinkleStrokes);
     destructor Destroy; override;
@@ -143,6 +145,7 @@ begin
   Commands.AddItem('-');
   FUndoItem := AddCommand('元に戻す', Ord('Z'), Undo);
   FRedoItem := AddCommand('やり直す', Ord('Y'), Redo);
+  FSelectAllItem := AddCommand('全選択', Ord('A'), SelectAll, [ssCtrl]);
   FDeleteItem := AddCommand('選択を削除', VK_DELETE, DeleteSelected);
   FClearItem := AddCommand('全削除', VK_DELETE, ClearAll, [ssShift]);
   Commands.AddItem('-');
@@ -360,7 +363,8 @@ begin
   FSelectItem.Checked := FMode = smSelect;
   FUndoItem.Enabled := not FDragging and (FUndo.Count > 0);
   FRedoItem.Enabled := not FDragging and (FRedo.Count > 0);
-  FClearItem.Enabled := not FDragging and (Length(FStrokes) > 0);
+  FSelectAllItem.Enabled := not FDragging and (Length(FStrokes) > 0);
+  FClearItem.Enabled := FSelectAllItem.Enabled;
   FDeleteItem.Enabled := False;
   if not FDragging then
     for Selected in FSelected do
@@ -444,6 +448,16 @@ begin
   FMode := smSelect;
   Viewport.Cursor := crDefault;
   Refresh;
+end;
+
+procedure TStrokeEditor.SelectAll(Sender: TObject);
+var
+  I: Integer;
+begin
+  if not FSelectAllItem.Enabled then Exit;
+  for I := 0 to High(FSelected) do
+    FSelected[I] := True;
+  SelectMode(Sender);
 end;
 
 procedure TStrokeEditor.CloseEditor(Sender: TObject);

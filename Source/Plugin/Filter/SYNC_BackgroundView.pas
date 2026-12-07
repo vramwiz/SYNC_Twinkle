@@ -41,8 +41,10 @@ type
     destructor Destroy; override;
     // UI スレッドで呼ぶ。RGBA を VCL の乗算済み BGRA DIB に転記し、表示変換を初期化する。
     procedure SetFrame(const Frame: TSyncBackgroundFrame);
+    // 画像全体が表示される倍率と位置へ戻し、表示変更イベントを発行する。
     procedure Fit;
     function HasImage: Boolean;
+    // 編集キャンバス上の表示矩形をピクセルで返す。ズーム時は表示領域を越えることがある。
     function ImageBounds: TRectF;
     // 画像左上=(0,0)、右下=(1,1)。領域外でも座標を返し、戻り値は領域内かを示す。
     function ClientToImage(const Position: TPointF; out Normalized: TPointF): Boolean;
@@ -93,6 +95,7 @@ type
     procedure SetFooterHint(const Text: string);
     property FitMenuItem: TMenuItem read FFitMenuItem;
   public
+    // 親ウィンドウと参照画像からフォームを作る。GUI スレッドで呼ぶ。
     constructor CreatePreview(OwnerWindow: HWND; const Frame: TSyncBackgroundFrame;
       const WindowTitle: string = '背景プレビュー');
     property Viewport: TSyncBackgroundView read FView;

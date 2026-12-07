@@ -11,14 +11,14 @@ uses AviUtl2FilterTypes, Twinkle_Profiles, Twinkle_Strokes;
 type
   TTwinklePixels = TArray<TPIXEL_RGBA>;
   TTwinkleLight = record
-    X, Y, DX, DY, Weight: Single;
-    ID: Integer;
+    X, Y, DX, DY, Weight: Single; // 画像内の位置、反射の方向、局所的な光量。
+    ID: Integer; // 同じ配置とシードから同じ時間変化を得るための識別値。
   end;
   TTwinkleLights = TArray<TTwinkleLight>;
   TTwinkleRenderer = class
   private
     FStrokes: TTwinkleStrokes;
-    FManual: TTwinkleLights;
+    FManual: TTwinkleLights; // 自由線・画像寸法・格子間隔が変わるまで再利用する。
     FWidth, FHeight, FCell: Integer;
     FGlow: TTwinklePixels;
     function FindHighlights(Input: PPIXEL_RGBA; InputWidth, InputHeight,
@@ -36,6 +36,7 @@ type
     function RenderGlow(Input: PPIXEL_RGBA; InputWidth, InputHeight,
       Width, Height: Integer; Time: Double; const Settings: TTwinkleSettings;
       Premultiplied: Boolean; out Glow: TTwinklePixels): Boolean;
+    // 自由線がある場合は True。描画時の画像解析を省略できる。
     function UsesStrokes: Boolean;
   end;
 
